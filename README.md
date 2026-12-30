@@ -1,5 +1,7 @@
 # WebView Lab
 
+[中文说明 · WebView 白屏排查](#中文说明)
+
 An offline Android experiment in Java. Can a page finish loading and still look blank?
 
 Run the three cases in one WebView. Compare the event times and the actual screen. The key comparison is **Control → Empty**. Both can report that a frame is ready, but only one contains a heading.
@@ -32,3 +34,19 @@ These checks cover classification only. On a device, try Control → Hidden → 
 同じ WebView で表示・非表示・本文なしの3条件を比較します。読み込み完了と、ユーザーが実際に内容を読める状態との違いを確認するためのサンプルです。
 
 まず Control と Empty を切り替え、描画の準備が完了していても見出しが表示されないケースを確認します。次に Hidden を選び、ビュー自体が非表示の場合と比較します。ネットワーク接続は不要です。
+
+---
+
+## 中文说明
+
+这个 Java 写的 Android 小实验用同一个 WebView 复现三种显示状态，帮助判断白屏发生在哪一层。所有页面都在本地，无需联网。
+
+| 操作 | 屏幕上能看到什么？ | 排查方向 |
+| --- | --- | --- |
+| Control | 薄荷绿色背景和标题 | 用作正常显示的基准 |
+| Hidden | 页面不可见 | 内容存在，但控件被隐藏。此场景主动跳过视觉状态回调。 |
+| Empty | 只有薄荷绿色背景 | 控件可见，页面里没有标题，仍可能收到绘制就绪回调。 |
+
+先比较 **Control → Empty**。回调只能说明当前状态已可用于后续绘制，无法证明用户看到了有用内容。再快速切换 **Control → Hidden → Empty → Control**，观察迟到的回调是否会覆盖最后一次结果。
+
+使用 JDK 17、Gradle 8.11.1、Android SDK 35 和带 WebView 的 API 26 及以上设备。运行 `gradle :app:assembleDebug`。可对照[回调处理](app/src/main/java/dev/sample/webviewlab/LabActivity.java)、[判断逻辑](app/src/main/java/dev/sample/webviewlab/Probe.java)和[六个本地检查](checks/ProbeTest.java)。
