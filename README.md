@@ -1,6 +1,8 @@
 # WebView Lab
 
-[中文说明 · WebView 白屏排查](#中文说明)
+[English](#english) · [日本語](#日本語) · [中文说明 · WebView 白屏排查](#中文说明)
+
+## English
 
 An offline Android experiment in Java. Can a page finish loading and still look blank?
 
@@ -29,11 +31,19 @@ java -cp out ProbeTest
 
 These checks cover classification only. On a device, try Control → Hidden → Empty → Control rapidly. Verify that an earlier callback never replaces the last run and that rotating the device starts a clean control case.
 
+---
+
 ## 日本語
 
 同じ WebView で表示・非表示・本文なしの3条件を比較します。読み込み完了と、ユーザーが実際に内容を読める状態との違いを確認するためのサンプルです。
 
 まず Control と Empty を切り替え、描画の準備が完了していても見出しが表示されないケースを確認します。次に Hidden を選び、ビュー自体が非表示の場合と比較します。ネットワーク接続は不要です。
+
+### 確認のポイント
+
+**Control** では薄緑の背景と見出しが表示されます。**Empty** では背景だけが残り、描画の準備が完了しても本文はありません。**Hidden** ではビューを隠し、描画状態のコールバック登録を省きます。3つの状態を素早く切り替え、古い通知が最新の結果を上書きしないか確認してください。
+
+JDK 17、Gradle 8.11.1、Android SDK 35 を用意し、`gradle :app:assembleDebug` でビルドします。WebView が使える API 26 以上の端末で実行できます。[判定処理](app/src/main/java/dev/sample/webviewlab/Probe.java)と[テスト](checks/ProbeTest.java)も参照してください。
 
 ---
 
